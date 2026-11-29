@@ -106,7 +106,9 @@ function runCmdList(cmdList) {
   // Attach listeners immediately — before returning the response —
   // so nothing can be emitted before we're capturing it.
   runningCommand.stdout.on('data', (chunk) => {
-    broadcast('stdout', JSON.stringify({ out: String(chunk) }));
+    if (!chunk.data.out.includes("immich-app")) {
+      broadcast('stdout', JSON.stringify({ out: String(chunk) }));
+    }
   });
 
   runningCommand.stderr.on('data', (data) => {
