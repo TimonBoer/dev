@@ -28,6 +28,8 @@ let runningCommand = null;
 let outputBuffer = [];   // array of {event, data} — the full history of the current/last run
 let subscribers = [];    // list of `res` objects currently listening live
 
+let nSkippedLines = 0;
+
 function broadcast(event, data) {
   outputBuffer.push({ event, data });
   subscribers.forEach((res) => sendEvent(res, event, data));
@@ -99,6 +101,7 @@ app.post('/api/run', (req, res) => {
 
 function runCmdList(cmdList) {
   outputBuffer = []; // fresh history for this run
+  nSkippedLines = 0;
   //runningCommand = spawn('ipconfig', ['-a']);
   runningCommand = spawn('sudo', cmdList);
   runningCommand.stdout.setEncoding('utf8');
@@ -107,7 +110,9 @@ function runCmdList(cmdList) {
   // so nothing can be emitted before we're capturing it.
   runningCommand.stdout.on('data', (chunk) => {
     console.log(chunk);
-    if (!String(chunk).includes("immich-app")) {
+    if (String(chunk).includes("immich-app")) {
+      nSkippedLines++;
+    } else {
       broadcast('stdout', JSON.stringify({ out: String(chunk) }));
     }
   });
@@ -117,11 +122,17 @@ function runCmdList(cmdList) {
   });
 
   runningCommand.once('error', (err) => {
+    if (nSkippedLines != 0) {
+      broadcast('stdout', JSON.stringify({ out: "Skipped " + String(nSkippedLines) + " lines containing immich-app" }));
+    }
     broadcast('err', JSON.stringify({ out: String(err) }));
     runningCommand = null;
   });
 
   runningCommand.once('exit', (code) => {
+    if (nSkippedLines != 0) {
+      broadcast('stdout', JSON.stringify({ out: "Skipped " + String(nSkippedLines) + " lines containing immich-app" }));
+    }
     broadcast('exit', `exited with code ${code}`);
     runningCommand = null;
   });
