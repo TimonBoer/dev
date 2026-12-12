@@ -129,25 +129,25 @@ function subscribeToOutput() {
 
     evtSource.addEventListener('stdout', (e) => {
         const data = JSON.parse(e.data);
-        output.textContent += data.out;
+        output.append(data.out);
         output.scrollTop = output.scrollHeight;
     });
 
     evtSource.addEventListener('stderr', (e) => {
         const data = JSON.parse(e.data);
-        output.textContent += '\n[stderr] ' + data.out;
+        output.append('\n[stderr] ' + data.out);
         output.scrollTop = output.scrollHeight;
     });
 
     evtSource.addEventListener('err', (e) => {
         const data = JSON.parse(e.data);
-        output.textContent += '\n[error] ' + data.out;
+        output.append('\n[error] ' + data.out);
         output.scrollTop = output.scrollHeight;
         evtSource.close();
     });
 
     evtSource.addEventListener('exit', (e) => {
-        output.textContent += '\n' + e.data;
+        output.append('\n' + e.data);
         output.scrollTop = output.scrollHeight;
         evtSource.close(); // important — see note below
     });

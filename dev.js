@@ -28,7 +28,22 @@ let runningCommand = null;
 let outputBuffer = [];   // array of {event, data} — the full history of the current/last run
 let subscribers = [];    // list of `res` objects currently listening live
 
-let nSkippedLines = 0;
+let pending = '';
+let flushTimer = null;
+
+function flushStdout() {
+  clearTimeout(flushTimer);
+  flushTimer = null;
+  if (pending) {
+    broadcast('stdout', JSON.stringify({ out: pending }));
+    pending = '';
+  }
+}
+
+function queueStdout(text) {
+  pending += text;
+  if (!flushTimer) flushTimer = setTimeout(flushStdout, 100);
+}
 
 function broadcast(event, data) {
   outputBuffer.push({ event, data });
@@ -109,12 +124,7 @@ function runCmdList(cmdList) {
   // Attach listeners immediately — before returning the response —
   // so nothing can be emitted before we're capturing it.
   runningCommand.stdout.on('data', (chunk) => {
-    console.log(chunk);
-    if (String(chunk).includes("immich-app")) {
-      nSkippedLines++;
-    } else {
-      broadcast('stdout', JSON.stringify({ out: String(chunk) }));
-    }
+    queueStdout(String(chunk));
   });
 
   runningCommand.stderr.on('data', (data) => {
@@ -122,17 +132,13 @@ function runCmdList(cmdList) {
   });
 
   runningCommand.once('error', (err) => {
-    if (nSkippedLines != 0) {
-      broadcast('stdout', JSON.stringify({ out: "Skipped " + String(nSkippedLines) + " lines containing immich-app" }));
-    }
+    flushStdout();
     broadcast('err', JSON.stringify({ out: String(err) }));
     runningCommand = null;
   });
 
   runningCommand.once('exit', (code) => {
-    if (nSkippedLines != 0) {
-      broadcast('stdout', JSON.stringify({ out: "Skipped " + String(nSkippedLines) + " lines containing immich-app" }));
-    }
+    flushStdout();
     broadcast('exit', `exited with code ${code}`);
     runningCommand = null;
   });
