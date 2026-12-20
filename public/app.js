@@ -63,7 +63,6 @@ async function folderBtnClick(driveId, folderId) {
         const res = await runRsync(selected_src[0], current[0], selected_src[1], true);
         if (res.status == 200) {
             doitBtn.onclick = () => runRsync(selected_src[0], current[0], selected_src[1], false);
-            doitBtn.style.display = 'block';
         }
     } else {
         selected_src = current;
@@ -87,7 +86,7 @@ async function runRsync(src, dest, folder, dryRun) {
         }
     );
     if (res.status == 200) {
-        subscribeToOutput();
+        subscribeToOutput(true);
     }
     return res;
 }
@@ -95,7 +94,7 @@ async function runRsync(src, dest, folder, dryRun) {
 async function runCommand(driveId, cmdId) {
     const res = await fetch(`/api/run?driveId=${driveId}&cmdId=${cmdId}`, { method: 'POST' });
     if (res.status == 200) {
-        subscribeToOutput();
+        subscribeToOutput(false);
     }
 }
 
@@ -111,10 +110,10 @@ async function clearUi() {
         })
     })
     await fetch('/api/clear', { method: 'POST' });
-    subscribeToOutput();
+    subscribeToOutput(false);
 }
 
-function subscribeToOutput() {
+function subscribeToOutput(rsync) {
     const command = document.getElementById('command');
     command.textContent = 'command';
 
@@ -147,6 +146,10 @@ function subscribeToOutput() {
     });
 
     evtSource.addEventListener('exit', (e) => {
+        if (rsync) {
+            const doitBtn = document.getElementById('doit');
+            doitBtn.style.display = 'block';
+        }
         output.textContent += '\n' + e.data;
         output.scrollTop = output.scrollHeight;
         evtSource.close(); // important — see note below
@@ -163,4 +166,4 @@ async function stop() {
 }
 
 loadCommands();
-subscribeToOutput();
+subscribeToOutput(false);
