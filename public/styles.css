@@ -121,9 +121,9 @@ button.destructive:hover {
     padding: 5px;
     border-radius: inherit;
     background: #000;
-    white-space: pre-wrap;
     font-family: ui-monospace, monospace;
     font-size: 0.85rem;
     max-height: 400px;
     overflow-y: auto;
+    overflow-x: auto;
 }

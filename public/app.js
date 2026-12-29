@@ -15,17 +15,19 @@ async function loadCommands() {
         drive_container.textContent = drive.name;
 
         let driveBtns = [];
-        const foldersContainer = document.createElement('div');
-        foldersContainer.classList.add('folders');
-        d.folders.forEach((folder, folderId) => {
-            const btn = document.createElement('button');
-            btn.textContent = folder;
-            btn.onclick = () => folderBtnClick(driveId, folderId);
-            foldersContainer.appendChild(btn);
-            driveBtns.push(btn);
-        });
-        drive_container.appendChild(foldersContainer);
-        btns.push(driveBtns);
+        if (drive.name != 'immich datum fixer') {
+            const foldersContainer = document.createElement('div');
+            foldersContainer.classList.add('folders');
+            d.folders.forEach((folder, folderId) => {
+                const btn = document.createElement('button');
+                btn.textContent = folder;
+                btn.onclick = () => folderBtnClick(driveId, folderId);
+                foldersContainer.appendChild(btn);
+                driveBtns.push(btn);
+            });
+            drive_container.appendChild(foldersContainer);
+            btns.push(driveBtns);
+        }
 
         const btnsContainer = document.createElement('div');
         btnsContainer.classList.add('btns_container');

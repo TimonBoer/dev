@@ -45,6 +45,23 @@ const drives = [
         command: ['lsblk']
       }
     ]
+  },
+  {
+    name: 'immich datum fixer',
+    commands: [
+      {
+        name: 'fix data',
+        command: ['bash', '/home/timon/immich-datum-fixer/script.sh']
+      },
+      {
+        name: 'undo',
+        command: ['bash', '/home/timon/immich-datum-fixer/undo.sh']
+      },
+      {
+        name: 'stamp',
+        command: ['bash', '/home/timon/immich-datum-fixer/stamp.sh']
+      }
+    ]
   }
 ]
 
